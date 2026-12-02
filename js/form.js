@@ -1,4 +1,6 @@
 import {isEscapeKey} from './util.js';
+import {resetScale, initScale} from './scale.js';
+import {resetEffects, initEffects} from './effects.js';
 
 const MAX_HASHTAG_COUNT = 5;
 const MAX_COMMENT_LENGTH = 140;
@@ -51,6 +53,8 @@ const isTextFieldFocused = () =>
 
 const closeUploadModal = () => {
   formElement.reset();
+  resetScale();
+  resetEffects();
   pristine.reset();
   overlayElement.classList.add('hidden');
   document.body.classList.remove('modal-open');
@@ -85,6 +89,8 @@ const onFormSubmit = (evt) => {
 };
 
 const initUploadForm = () => {
+  initScale();
+  initEffects();
   fileFieldElement.addEventListener('change', onFileInputChange);
   cancelButtonElement.addEventListener('click', onCancelButtonClick);
   formElement.addEventListener('submit', onFormSubmit);
