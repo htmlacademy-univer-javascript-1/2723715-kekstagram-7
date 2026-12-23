@@ -25,10 +25,18 @@ const showMessage = (type) => {
   message.querySelector('button').focus();
 };
 
-const showLoadError = () => {
+const showLoadError = (retry) => {
   const alert = document.createElement('p');
   alert.setAttribute('role', 'alert');
-  alert.textContent = 'Не удалось загрузить фотографии. Обновите страницу, чтобы повторить попытку.';
+  alert.textContent = 'Не удалось загрузить фотографии. ';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'Повторить загрузку';
+  button.addEventListener('click', () => {
+    alert.remove();
+    retry();
+  }, {once: true});
+  alert.append(button);
   alert.style.cssText = 'background:#962d35;color:white;padding:16px;text-align:center';
   document.body.prepend(alert);
 };
