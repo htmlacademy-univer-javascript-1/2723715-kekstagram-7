@@ -1,3 +1,5 @@
+import {sendPhoto} from './api.js';
+import {showMessage} from './messages.js';
 import {isEscapeKey} from './util.js';
 import {resetScale, initScale} from './scale.js';
 import {resetEffects, initEffects} from './effects.js';
@@ -19,6 +21,12 @@ const cancelButtonElement = formElement.querySelector('#upload-cancel');
 const fileFieldElement = formElement.querySelector('#upload-file');
 const hashtagFieldElement = formElement.querySelector('.text__hashtags');
 const commentFieldElement = formElement.querySelector('.text__description');
+
+const submitButton = formElement.querySelector('#upload-submit');
+const preview = formElement.querySelector('.img-upload__preview img');
+const originalSource = preview.src;
+const previews = formElement.querySelectorAll('.effects__preview');
+let imageUrl;
 
 const pristine = new Pristine(formElement, {
   classTo: 'img-upload__field-wrapper',
@@ -52,7 +60,15 @@ const isTextFieldFocused = () =>
   document.activeElement === commentFieldElement;
 
 const closeUploadModal = () => {
+  if (submitButton.disabled) {
+    return;
+  }
   formElement.reset();
+  preview.src = originalSource;
+  previews.forEach((element) => {
+    element.style.backgroundImage = '';
+  });
+  URL.revokeObjectURL(imageUrl);
   resetScale();
   resetEffects();
   pristine.reset();
@@ -75,6 +91,20 @@ const openUploadModal = () => {
 };
 
 const onFileInputChange = () => {
+  const file = fileFieldElement.files[0];
+  if (!file) {
+    return;
+  }
+  if (!/\.(png|jpe?g|gif|webp)$/i.test(file.name)) {
+    fileFieldElement.value = '';
+    showMessage('error');
+    return;
+  }
+  imageUrl = URL.createObjectURL(file);
+  preview.src = imageUrl;
+  previews.forEach((element) => {
+    element.style.backgroundImage = `url("${imageUrl}")`;
+  });
   openUploadModal();
 };
 
@@ -82,10 +112,22 @@ const onCancelButtonClick = () => {
   closeUploadModal();
 };
 
-const onFormSubmit = (evt) => {
-  if (!pristine.validate()) {
-    evt.preventDefault();
+const onFormSubmit = async (evt) => {
+  evt.preventDefault();
+  if (submitButton.disabled || !pristine.validate()) {
+    return;
   }
+  submitButton.disabled = true;
+  try {
+    await sendPhoto(new FormData(formElement));
+  } catch (error) {
+    showMessage('error');
+    return;
+  } finally {
+    submitButton.disabled = false;
+  }
+  closeUploadModal();
+  showMessage('success');
 };
 
 const initUploadForm = () => {

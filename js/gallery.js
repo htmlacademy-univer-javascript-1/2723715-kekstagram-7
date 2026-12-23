@@ -1,3 +1,4 @@
+import {initFilters} from './filters.js';
 import {renderThumbnails} from './thumbnails.js';
 import {openBigPicture} from './big-picture.js';
 
@@ -18,6 +19,7 @@ const renderGallery = (pictures) => {
   });
 
   renderThumbnails(pictures, picturesContainer);
+  initFilters(pictures, (photos) => renderThumbnails(photos, picturesContainer));
 };
 
 export {renderGallery};
