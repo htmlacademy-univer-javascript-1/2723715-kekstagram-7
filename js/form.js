@@ -85,6 +85,7 @@ function onDocumentKeydown(evt) {
 
 const openUploadModal = () => {
   overlayElement.classList.remove('hidden');
+  overlayElement.scrollTop = 0;
   document.body.classList.add('modal-open');
   document.addEventListener('keydown', onDocumentKeydown);
 };

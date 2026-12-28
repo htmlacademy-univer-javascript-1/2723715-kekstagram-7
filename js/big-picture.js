@@ -82,6 +82,7 @@ const openBigPicture = ({url, likes, comments, description}) => {
   renderComments();
 
   bigPictureElement.classList.remove('hidden');
+  bigPictureElement.scrollTop = 0;
   document.body.classList.add('modal-open');
 
   document.addEventListener('keydown', onDocumentKeydown);
