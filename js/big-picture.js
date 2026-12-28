@@ -34,22 +34,15 @@ const createCommentElement = ({avatar, name, message}) => {
 };
 
 const renderComments = () => {
-  commentsShown += COMMENTS_PER_PORTION;
-
-  if (commentsShown >= currentComments.length) {
-    commentsLoaderElement.classList.add('hidden');
-    commentsShown = currentComments.length;
-  } else {
-    commentsLoaderElement.classList.remove('hidden');
-  }
-
+  const end = Math.min(commentsShown + COMMENTS_PER_PORTION, currentComments.length);
   const fragment = document.createDocumentFragment();
-  for (let i = 0; i < commentsShown; i++) {
+  for (let i = commentsShown; i < end; i++) {
     fragment.append(createCommentElement(currentComments[i]));
   }
 
-  commentsListElement.innerHTML = '';
   commentsListElement.append(fragment);
+  commentsShown = end;
+  commentsLoaderElement.classList.toggle('hidden', commentsShown === currentComments.length);
   commentCountBlock.innerHTML = `${commentsShown} из <span class="comments-count">${currentComments.length}</span> комментариев`;
 };
 
@@ -82,6 +75,7 @@ const openBigPicture = ({url, likes, comments, description}) => {
   likesCountElement.textContent = likes;
   captionElement.textContent = description;
 
+  commentsListElement.replaceChildren();
   currentComments = comments;
   commentsShown = 0;
   commentCountBlock.classList.remove('hidden');

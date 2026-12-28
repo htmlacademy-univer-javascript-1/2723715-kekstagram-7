@@ -1,3 +1,4 @@
+import {formElement, imageElement} from './form-elements.js';
 import {sendPhoto} from './api.js';
 import {showMessage} from './messages.js';
 import {isEscapeKey} from './util.js';
@@ -15,7 +16,6 @@ const ErrorText = {
   INVALID_COMMENT: `Длина комментария не может превышать ${MAX_COMMENT_LENGTH} символов`,
 };
 
-const formElement = document.querySelector('.img-upload__form');
 const overlayElement = formElement.querySelector('.img-upload__overlay');
 const cancelButtonElement = formElement.querySelector('#upload-cancel');
 const fileFieldElement = formElement.querySelector('#upload-file');
@@ -23,8 +23,7 @@ const hashtagFieldElement = formElement.querySelector('.text__hashtags');
 const commentFieldElement = formElement.querySelector('.text__description');
 
 const submitButton = formElement.querySelector('#upload-submit');
-const preview = formElement.querySelector('.img-upload__preview img');
-const originalSource = preview.src;
+const originalSource = imageElement.src;
 const previews = formElement.querySelectorAll('.effects__preview');
 let imageUrl;
 
@@ -64,7 +63,7 @@ const closeUploadModal = () => {
     return;
   }
   formElement.reset();
-  preview.src = originalSource;
+  imageElement.src = originalSource;
   previews.forEach((element) => {
     element.style.backgroundImage = '';
   });
@@ -101,14 +100,15 @@ const onFileInputChange = () => {
     return;
   }
   imageUrl = URL.createObjectURL(file);
-  preview.src = imageUrl;
+  imageElement.src = imageUrl;
   previews.forEach((element) => {
     element.style.backgroundImage = `url("${imageUrl}")`;
   });
   openUploadModal();
 };
 
-const onCancelButtonClick = () => {
+const onCancelButtonClick = (evt) => {
+  evt.preventDefault();
   closeUploadModal();
 };
 
